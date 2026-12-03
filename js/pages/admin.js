@@ -33,6 +33,7 @@ const filtroEstado = document.getElementById('filtrar-estado');
 const conteo = document.getElementById('objetos-conteo');
 const tabla = document.getElementById('tabla-objetos');
 const dialogo = document.getElementById('confirmacion');
+const dialogoReclamo = document.getElementById('reclamacion');
 
 const catalogos = { categorias: [], ubicaciones: [] };
 let objetos = [];
@@ -51,15 +52,74 @@ function comprobarAdmin(formulario) {
     throw new Error('El formulario caducó. Recarga la página.');
 }
 
-function confirmar(texto) {
-  document.getElementById('confirmacion-texto').textContent = texto;
-  dialogo.returnValue = 'cancelar';
+function abrirDialogo(elemento) {
+  elemento.returnValue = 'cancelar';
   return new Promise((resolve) => {
-    dialogo.addEventListener('close', () => resolve(dialogo.returnValue === 'confirmar'), {
-      once: true
-    });
-    dialogo.showModal();
+    elemento.addEventListener('close', () => resolve(elemento.returnValue), { once: true });
+    elemento.showModal();
   });
+}
+
+async function confirmar(texto) {
+  document.getElementById('confirmacion-texto').textContent = texto;
+  return (await abrirDialogo(dialogo)) === 'confirmar';
+}
+
+async function buscarPendiente(idObjeto) {
+  const reclamaciones = await api.get('reclamaciones');
+  return reclamaciones.find(
+    (reclamacion) =>
+      String(reclamacion.id_encontrado) === String(idObjeto) && reclamacion.estado === 'pendiente'
+  );
+}
+
+async function revisarReclamacion(objeto) {
+  const [actual, reclamacion] = await Promise.all([
+    api.get('encontrados', objeto.id),
+    buscarPendiente(objeto.id)
+  ]);
+  if (actual.estado !== 'reclamado' || !reclamacion)
+    throw new Error(`«${objeto.nombre}» no tiene una reclamación pendiente.`);
+  let aviso = null;
+  try {
+    aviso = await api.get('avisos', reclamacion.id_aviso);
+  } catch (error) {
+    if (error.status !== 404) throw error;
+  }
+
+  document.getElementById('reclamacion-objeto').textContent = objeto.nombre;
+  document.getElementById('reclamacion-aviso').textContent = aviso
+    ? aviso.titulo
+    : 'El usuario eliminó su aviso.';
+  document.getElementById('reclamacion-fecha').textContent = reclamacion.fecha;
+  document.getElementById('reclamacion-oculta').textContent =
+    aviso?.caracteristica_oculta || 'No disponible';
+  document.getElementById('reclamacion-entregar').disabled = !aviso;
+
+  const respuesta = await abrirDialogo(dialogoReclamo);
+  if (respuesta !== 'entregar' && respuesta !== 'rechazar') return;
+  comprobarAdmin(form);
+  const entregar = respuesta === 'entregar';
+
+  await api.put('reclamaciones', reclamacion.id, { estado: entregar ? 'validada' : 'rechazada' });
+  const actualizado = await api.put('encontrados', objeto.id, {
+    estado: entregar ? 'entregado' : 'disponible'
+  });
+  objetos = objetos.map((item) => (String(item.id) === String(objeto.id) ? actualizado : item));
+  if (aviso && (entregar || aviso.estado === 'coincidencia')) {
+    const avisoActualizado = await api.put('avisos', aviso.id, {
+      estado: entregar ? 'cerrado' : 'activo'
+    });
+    avisos = avisos.map((item) =>
+      String(item.id) === String(aviso.id) ? avisoActualizado : item
+    );
+  }
+  mostrarMensaje(
+    mensaje,
+    entregar
+      ? `«${objeto.nombre}» quedó como entregado.`
+      : `Se rechazó la reclamación. «${objeto.nombre}» vuelve a estar disponible.`
+  );
 }
 
 function nombreDe(recurso, id) {
@@ -419,6 +479,8 @@ form.addEventListener('submit', async (evento) => {
       !catalogos.ubicaciones.some((item) => String(item.id) === campos.id_ubicacion)
     )
       throw new Error('Elige una categoría y una ubicación de la lista.');
+    if (editando && campos.estado !== 'reclamado' && (await buscarPendiente(editando.id)))
+      throw new Error('Este objeto tiene una reclamación pendiente. Resuélvela con Entregar.');
     const objeto = new ObjetoEncontrado({
       ...campos,
       ...(editando ? { id: editando.id } : {}),
@@ -461,19 +523,17 @@ tabla.addEventListener('click', async (evento) => {
   try {
     comprobarAdmin(form);
     if (boton.dataset.accion === 'eliminar') {
+      if (await buscarPendiente(objeto.id))
+        throw new Error(
+          `No se puede eliminar «${objeto.nombre}» porque tiene una reclamación pendiente.`
+        );
       if (!(await confirmar(`¿Eliminar «${objeto.nombre}»? No se puede deshacer.`))) return;
       await api.delete('encontrados', objeto.id);
       objetos = objetos.filter((item) => item !== objeto);
       if (String(editando?.id) === String(objeto.id)) cerrarEditor();
       mostrarMensaje(mensaje, 'Objeto eliminado.');
     } else {
-      const validado = await confirmar(
-        `¿Ya validaste la característica oculta con quien reclamó «${objeto.nombre}»? Se marcará como entregado.`
-      );
-      if (!validado) return;
-      const actualizado = await api.put('encontrados', objeto.id, { estado: 'entregado' });
-      objetos = objetos.map((item) => (item === objeto ? actualizado : item));
-      mostrarMensaje(mensaje, `«${objeto.nombre}» quedó como entregado.`);
+      await revisarReclamacion(objeto);
     }
     actualizarTodo();
   } catch (error) {
