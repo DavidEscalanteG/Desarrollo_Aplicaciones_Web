@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": 1, "id_aviso": 3, "id_encontrado": 3, "id_usuario": 2,
+    "fecha": "2026-11-08", "estado": "validada"
+  },
+  {
+    "id": 2, "id_aviso": 2, "id_encontrado": 2, "id_usuario": 2,
+    "fecha": "2026-11-13", "estado": "pendiente"
+  }
+]

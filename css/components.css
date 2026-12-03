@@ -168,6 +168,18 @@
 .dialogo p {
   margin-bottom: var(--espacio-lg);
 }
+.dialogo__datos {
+  display: grid;
+  gap: var(--espacio-xs);
+  margin-bottom: var(--espacio-lg);
+}
+.dialogo__datos dt {
+  font-weight: 700;
+}
+.dialogo__datos dd {
+  margin: 0 0 var(--espacio-sm);
+  overflow-wrap: anywhere;
+}
 .cartel {
   max-width: 46rem;
   margin: var(--espacio-lg) auto;

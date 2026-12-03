@@ -242,6 +242,32 @@
           ><button class="boton boton--peligro" type="submit" value="confirmar">Confirmar</button>
         </form>
       </dialog>
+
+      <dialog id="reclamacion" class="dialogo" aria-labelledby="reclamacion-titulo">
+        <h2 id="reclamacion-titulo">Revisar reclamación</h2>
+        <dl class="dialogo__datos">
+          <dt>Objeto</dt>
+          <dd id="reclamacion-objeto"></dd>
+          <dt>Aviso</dt>
+          <dd id="reclamacion-aviso"></dd>
+          <dt>Fecha de la reclamación</dt>
+          <dd id="reclamacion-fecha"></dd>
+          <dt>Característica oculta</dt>
+          <dd id="reclamacion-oculta"></dd>
+        </dl>
+        <p class="texto-suave">
+          Pide a quien reclama que te diga la característica oculta. Si coincide, entrégalo; si no,
+          rechaza la reclamación.
+        </p>
+        <form method="dialog" class="acciones">
+          <button class="boton boton--secundario" type="submit" value="cancelar" autofocus>
+            Cancelar</button
+          ><button class="boton boton--peligro" type="submit" value="rechazar">Rechazar</button
+          ><button id="reclamacion-entregar" class="boton" type="submit" value="entregar">
+            Entregar
+          </button>
+        </form>
+      </dialog>
     </main>
     <footer class="footer">
       <div class="contenedor">Objetos Perdidos Campus · Una comunidad que se ayuda.</div>
