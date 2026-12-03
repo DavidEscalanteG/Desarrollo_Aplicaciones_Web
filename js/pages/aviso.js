@@ -1,7 +1,7 @@
 import { api, cargarCatalogos } from '../api.js';
 import { requireLogin, getSession } from '../session.js';
 import { fotoValida } from '../validators.js';
-import { iniciarPagina, mostrarMensaje, obtenerNombreCatalogo } from '../ui.js';
+import { iniciarPagina, mostrarMensaje, obtenerNombreCatalogo, formatearFecha } from '../ui.js';
 
 iniciarPagina();
 const sesion = requireLogin();
@@ -31,7 +31,7 @@ async function cargarCartel() {
       titulo: aviso.titulo,
       color: aviso.color,
       descripcion: aviso.descripcion,
-      fecha: aviso.fecha_perdida,
+      fecha: formatearFecha(aviso.fecha_perdida),
       categoria: obtenerNombreCatalogo(catalogos.categorias, aviso.id_categoria, 'Categoría'),
       ubicacion: obtenerNombreCatalogo(catalogos.ubicaciones, aviso.id_ubicacion, 'Ubicación'),
       foto: aviso.foto && fotoValida(aviso.foto) ? aviso.foto : '',

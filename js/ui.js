@@ -62,6 +62,22 @@ export function obtenerNombreCatalogo(lista, id, tipo) {
 }
 
 /**
+ * Muestra una fecha AAAA-MM-DD como «14 nov 2026».
+ * @param {string} fecha
+ * @returns {string}
+ */
+export function formatearFecha(fecha) {
+  const [anio, mes, dia] = String(fecha ?? '').split('-').map(Number);
+  if (!anio || !mes || !dia) return String(fecha ?? '');
+  const texto = new Date(anio, mes - 1, dia).toLocaleDateString('es-MX', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+  return texto.replace('.', '');
+}
+
+/**
  * Pasa a minúsculas y quita acentos para comparar textos.
  * @param {string} texto
  * @returns {string}
@@ -99,7 +115,7 @@ export function crearTarjetaObjeto(objeto, { categorias, ubicaciones }) {
     imagen,
     crearElemento('h3', '', objeto.nombre),
     crearElemento('p', 'texto-suave', `${categoria} · ${ubicacion}`),
-    crearElemento('p', '', `Encontrado: ${objeto.fecha_hallazgo} · Color: ${objeto.color}`),
+    crearElemento('p', '', `Encontrado: ${formatearFecha(objeto.fecha_hallazgo)} · Color: ${objeto.color}`),
     crearElemento('p', '', objeto.descripcion)
   );
   return card;

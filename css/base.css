@@ -2,17 +2,18 @@
    Variables de color y espaciado SOLO aquí. Tema oscuro: <html data-tema="oscuro">. */
 
 :root {
-  --color-fondo: #f7f7f5;
-  --color-superficie: #ffffff;
-  --color-texto: #1f2328;
-  --color-texto-suave: #5b616b;
-  --color-borde: #d9dbe0;
-  --color-primario: #1d4ed8;
-  --color-primario-hover: #1e40af;
+  --color-fondo: #f4f3ee;
+  --color-superficie: #fffefb;
+  --color-texto: #1b2420;
+  --color-texto-suave: #58625d;
+  --color-borde: #d8d6cc;
+  --color-primario: #1d5f4b;
+  --color-primario-hover: #164a3a;
   --color-sobre-primario: #ffffff;
-  --color-exito: #15803d;
-  --color-alerta: #b45309;
-  --color-error: #b91c1c;
+  --color-acento: #d39a2c;
+  --color-exito: #1f7a3d;
+  --color-alerta: #a8620a;
+  --color-error: #b3261e;
 
   --espacio-xs: 0.25rem;
   --espacio-sm: 0.5rem;
@@ -20,11 +21,13 @@
   --espacio-lg: 1.5rem;
   --espacio-xl: 2.5rem;
 
-  --radio: 0.5rem;
-  --sombra: 0 1px 3px rgb(0 0 0 / 0.12);
+  --radio: 0.375rem;
+  --sombra: 0 1px 2px rgb(27 36 32 / 0.08);
   --ancho-max: 72rem;
 
   --fuente: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-titulos: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --fuente-datos: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
   --texto-sm: 0.875rem;
   --texto-base: 1rem;
   --texto-lg: 1.25rem;
@@ -34,18 +37,19 @@
 }
 
 :root[data-tema="oscuro"] {
-  --color-fondo: #16181d;
-  --color-superficie: #1f2229;
-  --color-texto: #e6e8eb;
-  --color-texto-suave: #a3a9b3;
-  --color-borde: #343944;
-  --color-primario: #60a5fa;
-  --color-primario-hover: #93c5fd;
-  --color-sobre-primario: #0b1220;
+  --color-fondo: #131716;
+  --color-superficie: #1b211f;
+  --color-texto: #e7ebe8;
+  --color-texto-suave: #9ea8a3;
+  --color-borde: #313a37;
+  --color-primario: #74c9a8;
+  --color-primario-hover: #9adcc0;
+  --color-sobre-primario: #0c1512;
+  --color-acento: #e2b458;
   --color-exito: #4ade80;
   --color-alerta: #fbbf24;
   --color-error: #f87171;
-  --sombra: 0 1px 3px rgb(0 0 0 / 0.5);
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.5);
 
   color-scheme: dark;
 }
@@ -106,8 +110,15 @@ h3 {
   margin-bottom: var(--espacio-md);
 }
 
-h1 { font-size: var(--texto-xl); }
-h2 { font-size: var(--texto-lg); }
+h1,
+h2 {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); }
+h2 { font-size: 1.375rem; }
 h3 { font-size: var(--texto-base); }
 
 p + p {
@@ -116,6 +127,13 @@ p + p {
 
 a {
   color: var(--color-primario);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+::selection {
+  background: var(--color-acento);
+  color: #1b2420;
 }
 
 a:hover {

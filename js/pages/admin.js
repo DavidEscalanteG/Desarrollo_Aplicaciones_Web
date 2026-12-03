@@ -9,7 +9,8 @@ import {
   mostrarMensaje,
   llenarSelect,
   obtenerNombreCatalogo,
-  normalizar
+  normalizar,
+  formatearFecha
 } from '../ui.js';
 
 const SIN_FOTO = 'assets/img/aviso-sin-foto.svg';
@@ -97,7 +98,7 @@ async function revisarReclamacion(objeto) {
   document.getElementById('reclamacion-aviso').textContent = aviso
     ? aviso.titulo
     : 'El usuario eliminó su aviso.';
-  document.getElementById('reclamacion-fecha').textContent = reclamacion.fecha;
+  document.getElementById('reclamacion-fecha').textContent = formatearFecha(reclamacion.fecha);
   document.getElementById('reclamacion-oculta').textContent =
     aviso?.caracteristica_oculta || 'No disponible';
   document.getElementById('reclamacion-entregar').disabled = !aviso;
@@ -184,7 +185,7 @@ function crearFila(objeto) {
     nombre,
     crearElemento('td', '', nombreDe('categorias', objeto.id_categoria)),
     crearElemento('td', '', nombreDe('ubicaciones', objeto.id_ubicacion)),
-    crearElemento('td', 'tabla__fecha', objeto.fecha_hallazgo),
+    crearElemento('td', 'tabla__fecha', formatearFecha(objeto.fecha_hallazgo)),
     celdaEstado,
     celdaAcciones
   );

@@ -7,7 +7,8 @@ import {
   crearElemento,
   mostrarMensaje,
   llenarSelect,
-  obtenerNombreCatalogo
+  obtenerNombreCatalogo,
+  formatearFecha
 } from '../ui.js';
 
 iniciarPagina();
@@ -154,7 +155,7 @@ async function iniciarAvisos() {
         crearElemento(
           'p',
           'aviso-card__datos',
-          `${obtenerNombreCatalogo(catalogos.categorias, aviso.id_categoria, 'Categoría')} · ${obtenerNombreCatalogo(catalogos.ubicaciones, aviso.id_ubicacion, 'Ubicación')} · ${aviso.fecha_perdida}`
+          `${obtenerNombreCatalogo(catalogos.categorias, aviso.id_categoria, 'Categoría')} · ${obtenerNombreCatalogo(catalogos.ubicaciones, aviso.id_ubicacion, 'Ubicación')} · ${formatearFecha(aviso.fecha_perdida)}`
         ),
         crearElemento('p', '', aviso.descripcion),
         crearElemento('p', 'texto-suave', `Color: ${aviso.color}`)
