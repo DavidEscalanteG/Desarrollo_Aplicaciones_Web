@@ -9,7 +9,13 @@ import { api, cargarCatalogos } from '../api.js';
 import { requireLogin, getSession } from '../session.js';
 import { buscarCoincidencias } from '../matcher.js';
 import { fechaHoy } from '../validators.js';
-import { iniciarPagina, mostrarMensaje, crearElemento, crearTarjetaObjeto } from '../ui.js';
+import {
+  iniciarPagina,
+  mostrarMensaje,
+  crearElemento,
+  crearTarjetaObjeto,
+  formatearFecha
+} from '../ui.js';
 
 iniciarPagina();
 const sesion = requireLogin();
@@ -130,7 +136,7 @@ async function iniciarResultados() {
     if (String(avisoLeido.id_usuario) !== String(sesion.id))
       throw new Error('Este aviso no pertenece a tu cuenta.');
     aviso = avisoLeido;
-    resumen.textContent = `Tu aviso: «${aviso.titulo}», perdido el ${aviso.fecha_perdida}.`;
+    resumen.textContent = `Tu aviso: «${aviso.titulo}», perdido el ${formatearFecha(aviso.fecha_perdida)}.`;
 
     if (aviso.estado !== 'activo') {
       titulo.textContent =

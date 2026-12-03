@@ -1,6 +1,12 @@
 import { api } from '../api.js';
 import { fotoValida } from '../validators.js';
-import { iniciarPagina, crearElemento, mostrarMensaje, obtenerNombreCatalogo } from '../ui.js';
+import {
+  iniciarPagina,
+  crearElemento,
+  mostrarMensaje,
+  obtenerNombreCatalogo,
+  formatearFecha
+} from '../ui.js';
 
 iniciarPagina();
 const estado = document.getElementById('portada-estado');
@@ -57,7 +63,7 @@ async function cargarUltimos() {
         'texto-suave',
         `${obtenerNombreCatalogo(cats, objeto.id_categoria, 'Categoría')} · ${obtenerNombreCatalogo(lugares, objeto.id_ubicacion, 'Ubicación')}`
       ),
-      crearElemento('p', '', `Encontrado: ${objeto.fecha_hallazgo}`),
+      crearElemento('p', '', `Encontrado: ${formatearFecha(objeto.fecha_hallazgo)}`),
       enlace
     );
     lista.append(card);
