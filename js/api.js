@@ -38,7 +38,11 @@ async function pedir(url, opciones = {}) {
   } catch {
     throw new ApiError('No se pudo conectar con el servidor', 0);
   }
-  if (!resp.ok) throw new ApiError(`Error ${resp.status} al consultar ${url}`, resp.status);
+  if (!resp.ok) {
+    // El servidor PHP responde {error: 'mensaje para el usuario'}.
+    const cuerpo = await resp.json().catch(() => null);
+    throw new ApiError(cuerpo?.error || `Error ${resp.status} al consultar ${url}`, resp.status);
+  }
   if (resp.status === 204) return null;
   try {
     return await resp.json();

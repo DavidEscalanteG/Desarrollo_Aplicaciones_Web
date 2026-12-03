@@ -1,10 +1,35 @@
 /**
- * Sesión simulada en sessionStorage (Entrega 1).
+ * Sesión del usuario.
  * Forma: sessionStorage['sesion'] = {id, nombre, correo, rol}, rol: 'usuario' | 'admin'.
+ *
+ * Con servidor (MODO_MOCK = false) la sesión real vive en PHP ($_SESSION). Al importar este
+ * módulo se consulta api/sesion.php y sessionStorage queda como copia de la sesión del servidor
+ * y de su token CSRF; las páginas siguen usando las mismas funciones síncronas.
+ * Con MODO_MOCK = true la sesión y el token se simulan en sessionStorage.
  */
-import { CLAVES } from './config.js';
+import { MODO_MOCK, BASE_URL, EXTENSION, CLAVES } from './config.js';
 
 const ROLES = ['usuario', 'admin'];
+const URL_SESION = `${BASE_URL}sesion${EXTENSION}`;
+
+/** Copia en sessionStorage la sesión y el token CSRF del servidor. */
+async function sincronizarConServidor() {
+  try {
+    const resp = await fetch(URL_SESION, { cache: 'no-store' });
+    if (!resp.ok) return;
+    const { usuario, csrf } = await resp.json();
+    if (usuario && ROLES.includes(usuario.rol)) {
+      sessionStorage.setItem(CLAVES.sesion, JSON.stringify(usuario));
+    } else {
+      sessionStorage.removeItem(CLAVES.sesion);
+    }
+    sessionStorage.setItem(CLAVES.csrf, csrf);
+  } catch {
+    // Sin servidor: las páginas mostrarán el error al llamar a api.js.
+  }
+}
+
+if (!MODO_MOCK) await sincronizarConServidor();
 
 /**
  * Devuelve la sesión actual.
@@ -20,18 +45,30 @@ export function getSession() {
 }
 
 /**
- * Inicia sesión con los datos de un usuario ya autenticado.
- * @param {{id: number, nombre: string, correo: string, rol: string}} usuario
+ * Guarda la sesión de un usuario ya autenticado.
+ * Con servidor, api/login.php y api/registro.php devuelven también el nuevo token `csrf`.
+ * @param {{id: number, nombre: string, correo: string, rol: string, csrf?: string}} usuario
  */
-export function login({ id, nombre, correo, rol }) {
+export function login({ id, nombre, correo, rol, csrf }) {
   if (!ROLES.includes(rol)) throw new Error(`Rol inválido: ${rol}`);
   sessionStorage.setItem(CLAVES.sesion, JSON.stringify({ id, nombre, correo, rol }));
   sessionStorage.removeItem(CLAVES.csrf);
-  getCsrfToken();
+  if (csrf) sessionStorage.setItem(CLAVES.csrf, csrf);
+  else getCsrfToken();
 }
 
-/** Cierra la sesión y descarta el token CSRF. */
-export function logout() {
+/**
+ * Cierra la sesión (también en el servidor) y descarta el token CSRF.
+ * @returns {Promise<void>}
+ */
+export async function logout() {
+  if (!MODO_MOCK) {
+    try {
+      await fetch(URL_SESION, { method: 'DELETE', headers: { 'X-CSRF-Token': getCsrfToken() } });
+    } catch {
+      // Aunque falle la red, se limpia la copia local.
+    }
+  }
   sessionStorage.removeItem(CLAVES.sesion);
   sessionStorage.removeItem(CLAVES.csrf);
 }
@@ -66,12 +103,13 @@ export function requireRole(rol) {
 }
 
 /**
- * Token CSRF de la sesión; lo crea si no existe.
+ * Token CSRF de la sesión. Con servidor es el que emitió PHP; en modo mock se crea si no existe.
  * Los formularios lo incluyen en un input oculto `csrf_token` y api.js en el header X-CSRF-Token.
  * @returns {string}
  */
 export function getCsrfToken() {
   let token = sessionStorage.getItem(CLAVES.csrf);
+  if (!token && !MODO_MOCK) return '';
   if (!token) {
     token = crypto.randomUUID();
     sessionStorage.setItem(CLAVES.csrf, token);
@@ -103,8 +141,9 @@ export function renderHeader(raiz = document) {
     el.textContent = sesion ? sesion.nombre : '';
   });
   raiz.querySelectorAll('[data-logout]').forEach((el) => {
-    el.addEventListener('click', () => {
-      logout();
+    el.addEventListener('click', async () => {
+      el.disabled = true;
+      await logout();
       location.href = 'index.html';
     });
   });
