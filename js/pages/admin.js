@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { MODO_MOCK } from '../config.js';
 import { requireRole, getSession, getCsrfToken } from '../session.js';
 import { fechaHoy, fotoValida, validarArchivo, longitudValida } from '../validators.js';
 import { ObjetoEncontrado } from '../models/ObjetoEncontrado.js';
@@ -82,7 +83,7 @@ async function revisarReclamacion(objeto) {
     throw new Error(`«${objeto.nombre}» no tiene una reclamación pendiente.`);
   let aviso = null;
   try {
-    aviso = await api.get('avisos', reclamacion.id_aviso);
+    if (reclamacion.id_aviso) aviso = await api.get('avisos', reclamacion.id_aviso);
   } catch (error) {
     if (error.status !== 404) throw error;
   }
@@ -102,11 +103,11 @@ async function revisarReclamacion(objeto) {
   const entregar = respuesta === 'entregar';
 
   await api.put('reclamaciones', reclamacion.id, { estado: entregar ? 'validada' : 'rechazada' });
-  const actualizado = await api.put('encontrados', objeto.id, {
-    estado: entregar ? 'entregado' : 'disponible'
-  });
+  const actualizado = MODO_MOCK
+    ? await api.put('encontrados', objeto.id, { estado: entregar ? 'entregado' : 'disponible' })
+    : await api.get('encontrados', objeto.id);
   objetos = objetos.map((item) => (String(item.id) === String(objeto.id) ? actualizado : item));
-  if (aviso && (entregar || aviso.estado === 'coincidencia')) {
+  if (MODO_MOCK && aviso && (entregar || aviso.estado === 'coincidencia')) {
     const avisoActualizado = await api.put('avisos', aviso.id, {
       estado: entregar ? 'cerrado' : 'activo'
     });
