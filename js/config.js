@@ -4,7 +4,7 @@
  */
 
 /** true = datos de data/*.json con escrituras simuladas; false = servidor PHP. */
-export const MODO_MOCK = true;
+export const MODO_MOCK = false;
 
 export const BASE_URL = MODO_MOCK ? 'data/' : 'api/';
 export const EXTENSION = MODO_MOCK ? '.json' : '.php';
