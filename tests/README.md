@@ -1,5 +1,8 @@
 # Pruebas de diseño adaptable e impresión — David
 
+La integración posterior del endpoint de avisos, sus pruebas HTTP con SQL real y las dependencias
+para revisar la consola se documentan en [avisos-api.md](avisos-api.md).
+
 ## Resultado registrado
 
 Base probada: `250409f2ea1ec385a2533222028dbde2b2a54db9` de `main`.

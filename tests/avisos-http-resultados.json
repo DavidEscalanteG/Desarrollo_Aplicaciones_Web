@@ -1,0 +1,119 @@
+{
+  "fecha": "2026-12-03T06:29:41.650Z",
+  "base": "3d1865b098405dd6b100a0af11679faaed67f6c4",
+  "php": "8.2.12",
+  "mysql": "10.4.32-MariaDB",
+  "tipo": "HTTP con sesiones PHP, fotos y MariaDB aislada; sin navegador",
+  "total": 27,
+  "correctas": 27,
+  "casos": [
+    {
+      "nombre": "SQL real: vista y procedimiento calculan coincidencias de la mochila",
+      "ok": true
+    },
+    {
+      "nombre": "GET anónimo exige sesión",
+      "ok": true
+    },
+    {
+      "nombre": "GET individual anónimo exige sesión",
+      "ok": true
+    },
+    {
+      "nombre": "CSRF ausente, incorrecto y anterior al login rechazados",
+      "ok": true
+    },
+    {
+      "nombre": "Ana y Luis sólo reciben sus avisos y sus características ocultas",
+      "ok": true
+    },
+    {
+      "nombre": "Administrador lee todos y la característica oculta por id",
+      "ok": true
+    },
+    {
+      "nombre": "GET, PUT y DELETE ajenos no exponen ni cambian el registro",
+      "ok": true
+    },
+    {
+      "nombre": "Admin consulta avisos ajenos sin permiso para editarlos o borrarlos",
+      "ok": true
+    },
+    {
+      "nombre": "Identificadores inexistentes y no numéricos",
+      "ok": true
+    },
+    {
+      "nombre": "Propietario e id del cuerpo no se pueden falsificar",
+      "ok": true
+    },
+    {
+      "nombre": "Servidor rechaza tipos, longitudes, fechas y catálogos inválidos",
+      "ok": true
+    },
+    {
+      "nombre": "No permite crear coincidencias o avisos cerrados manualmente",
+      "ok": true
+    },
+    {
+      "nombre": "POST persiste aviso y foto raster con propietario de la sesión",
+      "ok": true
+    },
+    {
+      "nombre": "PUT parcial conserva campos y acepta texto SQL como dato",
+      "ok": true
+    },
+    {
+      "nombre": "PUT rechaza cambiar propietario o id",
+      "ok": true
+    },
+    {
+      "nombre": "Foto sin cambios se conserva; reemplazo borra sólo la anterior",
+      "ok": true
+    },
+    {
+      "nombre": "Fotos inválidas, rutas arbitrarias y SVG son rechazados sin borrar la válida",
+      "ok": true
+    },
+    {
+      "nombre": "Foto mayor de 2 MB es rechazada",
+      "ok": true
+    },
+    {
+      "nombre": "Quitar foto elimina su archivo después de guardar",
+      "ok": true
+    },
+    {
+      "nombre": "Cerrar y reabrir funcionan como cambios parciales",
+      "ok": true
+    },
+    {
+      "nombre": "Reclamación pendiente impide editar, cerrar y eliminar",
+      "ok": true
+    },
+    {
+      "nombre": "Triggers reales reclaman y rechazan; el endpoint respeta sus estados",
+      "ok": true
+    },
+    {
+      "nombre": "DELETE devuelve 204, borra foto y conserva historial con id_aviso NULL",
+      "ok": true
+    },
+    {
+      "nombre": "Admin puede crear y eliminar avisos propios",
+      "ok": true
+    },
+    {
+      "nombre": "Métodos no admitidos devuelven 405 y Allow",
+      "ok": true
+    },
+    {
+      "nombre": "Logout invalida el acceso privado",
+      "ok": true
+    },
+    {
+      "nombre": "PHP sin advertencias ni errores fatales en el ensayo",
+      "ok": true
+    }
+  ]
+}
