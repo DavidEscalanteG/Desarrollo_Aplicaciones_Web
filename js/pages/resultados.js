@@ -1,12 +1,13 @@
 /**
  * Resultados de un aviso: coincidencias con puntaje y botón "Reclamar".
  * Uso: resultados.html?aviso=<id>. Sin coincidencias, el aviso queda activo con su cartel.
- * Reclamar marca el objeto como 'reclamado' y el aviso como 'coincidencia';
- * el admin valida después con la característica oculta.
+ * Reclamar crea una reclamación 'pendiente', marca el objeto como 'reclamado' y el aviso como
+ * 'coincidencia'; el admin valida después con la característica oculta del aviso.
  */
 import { api, cargarCatalogos } from '../api.js';
 import { requireLogin, getSession } from '../session.js';
 import { buscarCoincidencias } from '../matcher.js';
+import { fechaHoy } from '../validators.js';
 import { iniciarPagina, mostrarMensaje, crearElemento, crearTarjetaObjeto } from '../ui.js';
 
 iniciarPagina();
@@ -75,9 +76,21 @@ async function iniciarResultados() {
     try {
       if (String(getSession()?.id) !== String(sesion.id))
         throw new Error('La sesión cambió. Recarga la página.');
-      const objeto = await api.get('encontrados', boton.dataset.id);
+      const [objeto, avisoActual] = await Promise.all([
+        api.get('encontrados', boton.dataset.id),
+        api.get('avisos', aviso.id)
+      ]);
       if (objeto.estado !== 'disponible')
         throw new Error('Otra persona ya reclamó este objeto. Tu aviso sigue activo.');
+      if (avisoActual.estado !== 'activo')
+        throw new Error('Este aviso ya no está activo. Revísalo en Mis avisos.');
+      await api.post('reclamaciones', {
+        id_aviso: Number(aviso.id),
+        id_encontrado: Number(objeto.id),
+        id_usuario: Number(sesion.id),
+        fecha: fechaHoy(),
+        estado: 'pendiente'
+      });
       await api.put('encontrados', objeto.id, { estado: 'reclamado' });
       aviso = await api.put('avisos', aviso.id, { estado: 'coincidencia' });
       lista.querySelectorAll('button[data-id]').forEach((otro) => {
