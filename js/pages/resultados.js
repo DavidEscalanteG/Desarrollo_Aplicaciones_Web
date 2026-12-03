@@ -4,6 +4,7 @@
  * Reclamar crea una reclamación 'pendiente', marca el objeto como 'reclamado' y el aviso como
  * 'coincidencia'; el admin valida después con la característica oculta del aviso.
  */
+import { MODO_MOCK } from '../config.js';
 import { api, cargarCatalogos } from '../api.js';
 import { requireLogin, getSession } from '../session.js';
 import { buscarCoincidencias } from '../matcher.js';
@@ -91,8 +92,12 @@ async function iniciarResultados() {
         fecha: fechaHoy(),
         estado: 'pendiente'
       });
-      await api.put('encontrados', objeto.id, { estado: 'reclamado' });
-      aviso = await api.put('avisos', aviso.id, { estado: 'coincidencia' });
+      if (MODO_MOCK) {
+        // Con servidor, el trigger trg_reclamacion_insertada hace estos cambios.
+        await api.put('encontrados', objeto.id, { estado: 'reclamado' });
+        await api.put('avisos', aviso.id, { estado: 'coincidencia' });
+      }
+      aviso = await api.get('avisos', aviso.id);
       lista.querySelectorAll('button[data-id]').forEach((otro) => {
         otro.disabled = true;
       });

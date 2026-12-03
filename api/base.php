@@ -140,7 +140,17 @@ function db(): PDO {
 
 /** true si la excepción es una violación de UNIQUE / llave foránea. */
 function esDuplicado(PDOException $e): bool {
-  return $e->getCode() === '23000';
+  return ($e->errorInfo[0] ?? '') === '23000';
+}
+
+/**
+ * Si un trigger rechazó la operación (SIGNAL SQLSTATE '45000'), responde 409 con su mensaje.
+ * Si no, relanza la excepción (termina en 500 genérico).
+ *   try { ... } catch (PDOException $e) { fallarSiReglaSql($e); }
+ */
+function fallarSiReglaSql(PDOException $e): never {
+  if (($e->errorInfo[0] ?? '') === '45000') fallar($e->errorInfo[2] ?? 'Operación no permitida.', 409);
+  throw $e;
 }
 
 // ---- CSRF: obligatorio en todo lo que no sea lectura ----
