@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas de diseño adaptable — David</title>
+<style>
+  body { font: 16px/1.5 system-ui; margin: 24px; color: #172033; background: #f4f6fa; }
+  button, select, a { font: inherit; padding: 8px; }
+  table { border-collapse: collapse; width: 100%; background: white; margin-block: 20px; }
+  th, td { border: 1px solid #ccd3df; padding: 8px; text-align: left; }
+  .fallo { background: #ffe1e1; }
+  #visor { overflow: auto; background: #ddd; padding: 8px; margin-block: 16px; }
+  iframe { display: block; border: 0; height: 900px; background: white; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #revision { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+</style>
+<h1>Pruebas de diseño adaptable e impresión</h1>
+<p>Ejecuta las nueve páginas a 375, 768 y 1440 píxeles CSS, en ambos temas.
+  Incluye formularios abiertos y diálogos. Usa los datos de prueba del proyecto;
+  no envía formularios ni prueba el servidor PHP. Ejecútalo por HTTP en Chrome.</p>
+<p>Las comprobaciones geométricas complementan la revisión visual y la vista previa de impresión;
+  no las sustituyen. Durante la ejecución no uses otras pestañas de este mismo origen.</p>
+<button id="ejecutar">Ejecutar pruebas</button>
+<button id="descargar" disabled>Descargar resultados JSON</button>
+<label>Vista de impresión:
+  <select id="impresion">
+    <option value="catalogo">Catálogo</option>
+    <option value="cartel">Cartel</option>
+    <option value="cartel-largo">Cartel con foto y texto máximo</option>
+  </select>
+</label>
+<button id="abrir-impresion">Abrir página para Ctrl+P</button>
+<div id="revision">
+  <label>Página <select id="revision-pagina"></select></label>
+  <label>Ancho <select id="revision-ancho"><option>375</option><option>768</option><option>1440</option></select></label>
+  <label>Tema <select id="revision-tema"><option value="claro">Claro</option><option value="oscuro">Oscuro</option></select></label>
+  <button id="revisar">Ver página</button>
+  <button id="siguiente">Siguiente página</button>
+</div>
+<p id="estado" role="status">Listo. La ejecución restaura el almacenamiento al terminar.</p>
+<div id="visor"><iframe title="Página en prueba" id="pagina" width="375"></iframe></div>
+<table>
+  <thead><tr><th>Página / variante</th><th>Ancho</th><th>Tema</th><th>Resultado</th><th>Detalle</th></tr></thead>
+  <tbody id="resultados"></tbody>
+</table>
+<h2>Resumen</h2>
+<pre id="resumen">Todavía no ejecutado.</pre>
+<script type="module" src="visual.js"></script>
+</html>
