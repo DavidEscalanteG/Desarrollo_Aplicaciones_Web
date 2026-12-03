@@ -24,7 +24,7 @@ const casos = [
   { pagina: 'aviso-imprimible.html?id=1', rol: usuario, listo: '#cartel:not([hidden])' },
   { pagina: 'mis-avisos.html', variante: 'editor', rol: usuario, listo: '#lista-avisos article', abrir: '#nuevo-aviso', visible: '#editor-aviso' },
   { pagina: 'admin.html', variante: 'editor', rol: admin, listo: '#tabla-objetos tr', abrir: '#nuevo-objeto', visible: '#editor-objeto' },
-  { pagina: 'admin.html', variante: 'diálogo', rol: admin, listo: '#tabla-objetos tr', abrir: '[data-accion="entregar"]', visible: '#confirmacion[open]' },
+  { pagina: 'admin.html', variante: 'diálogo', rol: admin, listo: '#tabla-objetos tr', abrir: '[data-accion="entregar"]', visible: '#reclamacion[open]' },
   { pagina: 'resultados.html?aviso=1', variante: 'diálogo', rol: usuario, listo: '#lista-coincidencias article', abrir: '#lista-coincidencias button', visible: '#confirmar-reclamo[open]' }
 ];
 
