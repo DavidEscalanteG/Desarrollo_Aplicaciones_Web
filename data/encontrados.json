@@ -57,7 +57,7 @@
     "id": 10, "nombre": "Cartera café de piel",
     "id_categoria": 9, "id_ubicacion": 4, "fecha_hallazgo": "2026-11-09", "color": "Café",
     "descripcion": "Cartera de piel con broche de presión. No tenía efectivo; conserva varias tarjetas.",
-    "foto": "", "estado": "reclamado"
+    "foto": "", "estado": "disponible"
   },
   {
     "id": 11, "nombre": "Cargador de laptop USB-C",
