@@ -1,3 +1,4 @@
+import { MODO_MOCK } from '../config.js';
 import { api } from '../api.js';
 import { requireRole, getSession, getCsrfToken } from '../session.js';
 import { fechaHoy, fotoValida, validarArchivo, longitudValida } from '../validators.js';
@@ -102,14 +103,16 @@ async function revisarReclamacion(objeto) {
   const entregar = respuesta === 'entregar';
 
   await api.put('reclamaciones', reclamacion.id, { estado: entregar ? 'validada' : 'rechazada' });
-  const actualizado = await api.put('encontrados', objeto.id, {
-    estado: entregar ? 'entregado' : 'disponible'
-  });
+  if (MODO_MOCK) {
+    // Con servidor, el trigger trg_reclamacion_actualizada hace estos cambios.
+    await api.put('encontrados', objeto.id, { estado: entregar ? 'entregado' : 'disponible' });
+    if (aviso && (entregar || aviso.estado === 'coincidencia'))
+      await api.put('avisos', aviso.id, { estado: entregar ? 'cerrado' : 'activo' });
+  }
+  const actualizado = await api.get('encontrados', objeto.id);
   objetos = objetos.map((item) => (String(item.id) === String(objeto.id) ? actualizado : item));
-  if (aviso && (entregar || aviso.estado === 'coincidencia')) {
-    const avisoActualizado = await api.put('avisos', aviso.id, {
-      estado: entregar ? 'cerrado' : 'activo'
-    });
+  if (aviso) {
+    const avisoActualizado = await api.get('avisos', aviso.id);
     avisos = avisos.map((item) =>
       String(item.id) === String(aviso.id) ? avisoActualizado : item
     );
