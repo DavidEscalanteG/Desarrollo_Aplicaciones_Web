@@ -83,7 +83,7 @@ async function revisarReclamacion(objeto) {
     throw new Error(`«${objeto.nombre}» no tiene una reclamación pendiente.`);
   let aviso = null;
   try {
-    aviso = await api.get('avisos', reclamacion.id_aviso);
+    if (reclamacion.id_aviso) aviso = await api.get('avisos', reclamacion.id_aviso);
   } catch (error) {
     if (error.status !== 404) throw error;
   }
@@ -104,7 +104,6 @@ async function revisarReclamacion(objeto) {
 
   await api.put('reclamaciones', reclamacion.id, { estado: entregar ? 'validada' : 'rechazada' });
   if (MODO_MOCK) {
-    // Con servidor, el trigger trg_reclamacion_actualizada hace estos cambios.
     await api.put('encontrados', objeto.id, { estado: entregar ? 'entregado' : 'disponible' });
     if (aviso && (entregar || aviso.estado === 'coincidencia'))
       await api.put('avisos', aviso.id, { estado: entregar ? 'cerrado' : 'activo' });
