@@ -24,6 +24,7 @@
 }
 .boton:hover {
   background: var(--color-primario-hover);
+  border-color: var(--color-primario-hover);
   color: var(--color-sobre-primario);
 }
 .boton--secundario {
@@ -32,17 +33,23 @@
   border-color: var(--color-borde);
 }
 .boton--secundario:hover {
-  background: var(--color-fondo);
+  background: var(--color-superficie);
+  border-color: var(--color-primario);
   color: var(--color-primario);
 }
 .boton--peligro {
   color: var(--color-error);
   background: var(--color-superficie);
+  border-color: var(--color-borde);
+}
+.boton--peligro:hover {
+  background: var(--color-error);
   border-color: var(--color-error);
+  color: var(--color-superficie);
 }
 .boton:disabled {
-  opacity: 0.55;
-  cursor: wait;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .campo {
   display: grid;
@@ -52,6 +59,7 @@
 }
 .campo label,
 .campo__etiqueta {
+  font-size: var(--texto-sm);
   font-weight: 600;
 }
 .campo input:not([type='checkbox']),
@@ -65,6 +73,15 @@
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   background: var(--color-superficie);
+}
+.campo input:not([type='checkbox']):focus,
+.campo select:focus,
+.campo textarea:focus,
+.buscador input:focus {
+  border-color: var(--color-primario);
+}
+.campo--check input {
+  accent-color: var(--color-primario);
 }
 .campo textarea {
   resize: vertical;
@@ -86,13 +103,19 @@
 }
 .mensaje {
   margin-block: var(--espacio-md);
+  border: 1px solid var(--color-borde);
   border-left: 3px solid var(--color-primario);
+  border-radius: 0 var(--radio) var(--radio) 0;
   background: var(--color-superficie);
-  padding: var(--espacio-md);
+  padding: var(--espacio-sm) var(--espacio-md);
+  font-size: var(--texto-sm);
   overflow-wrap: anywhere;
 }
+.mensaje:empty {
+  display: none;
+}
 .mensaje--error {
-  border-color: var(--color-error);
+  border-left-color: var(--color-error);
   color: var(--color-error);
 }
 .demo {
@@ -119,6 +142,35 @@
 .objeto-card img[src$="aviso-sin-foto.svg"] {
   object-fit: cover;
 }
+:root[data-tema='oscuro'] img[src$="aviso-sin-foto.svg"] {
+  filter: invert(0.88) hue-rotate(180deg);
+}
+.objeto-card {
+  display: flex;
+  flex-direction: column;
+}
+.objeto-card h3 {
+  margin-bottom: var(--espacio-xs);
+}
+.objeto-card .texto-suave {
+  font-size: var(--texto-sm);
+}
+.objeto-card > a:last-child,
+.objeto-card > .coincidencia__pie {
+  margin-top: auto;
+  padding-top: var(--espacio-md);
+  border-top: 1px dashed var(--color-borde);
+}
+.objeto-card > a:last-child {
+  font-weight: 600;
+  text-decoration: none;
+}
+.objeto-card > a:last-child::after {
+  content: ' →';
+}
+.objeto-card > a:last-child:hover {
+  text-decoration: underline;
+}
 .objeto-card p,
 .aviso-card p {
   margin-bottom: var(--espacio-sm);
@@ -136,11 +188,14 @@
 }
 .badge {
   display: inline-block;
-  font-size: var(--texto-sm);
+  font-family: var(--fuente-datos);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   padding: var(--espacio-xs) var(--espacio-sm);
   background: var(--color-fondo);
   border: 1px solid var(--color-borde);
-  border-radius: var(--radio);
+  border-radius: 2px;
   white-space: nowrap;
 }
 .aviso-card__datos {
@@ -166,7 +221,10 @@
   border-radius: var(--radio);
 }
 .dialogo::backdrop {
-  background: rgb(0 0 0 / 0.55);
+  background: rgb(19 23 22 / 0.6);
+}
+.dialogo h2 {
+  margin-bottom: var(--espacio-sm);
 }
 .dialogo p {
   margin-bottom: var(--espacio-lg);
@@ -177,7 +235,11 @@
   margin-bottom: var(--espacio-lg);
 }
 .dialogo__datos dt {
-  font-weight: 700;
+  font-family: var(--fuente-datos);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
 }
 .dialogo__datos dd {
   margin: 0 0 var(--espacio-sm);
@@ -193,6 +255,7 @@
   overflow-wrap: anywhere;
 }
 .cartel__rotulo {
+  font-family: var(--fuente-titulos);
   font-size: clamp(2.5rem, 10vw, 5rem);
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -275,9 +338,17 @@
   vertical-align: middle;
 }
 .tabla thead th {
-  font-size: var(--texto-sm);
+  font-family: var(--fuente-datos);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--color-texto-suave);
+  background: var(--color-fondo);
   white-space: nowrap;
+}
+.tabla tbody tr:hover {
+  background: var(--color-fondo);
 }
 .tabla tbody th {
   min-width: 10rem;
