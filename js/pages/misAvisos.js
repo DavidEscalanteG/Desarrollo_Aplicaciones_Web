@@ -140,7 +140,10 @@ async function iniciarAvisos() {
         boton.type = 'button';
         boton.dataset.accion = accion;
         boton.dataset.id = aviso.id;
-        boton.disabled = ocupado || (accion === 'editar' && !catalogosListos);
+        boton.disabled =
+          ocupado ||
+          aviso.estado === 'coincidencia' ||
+          (accion === 'editar' && !catalogosListos);
         acciones.append(boton);
       }
       const imprimir = crearElemento('a', 'boton boton--secundario', 'Ver cartel');
@@ -154,9 +157,17 @@ async function iniciarAvisos() {
           `${obtenerNombreCatalogo(catalogos.categorias, aviso.id_categoria, 'Categoría')} · ${obtenerNombreCatalogo(catalogos.ubicaciones, aviso.id_ubicacion, 'Ubicación')} · ${aviso.fecha_perdida}`
         ),
         crearElemento('p', '', aviso.descripcion),
-        crearElemento('p', 'texto-suave', `Color: ${aviso.color}`),
-        acciones
+        crearElemento('p', 'texto-suave', `Color: ${aviso.color}`)
       );
+      if (aviso.estado === 'coincidencia')
+        card.append(
+          crearElemento(
+            'p',
+            'texto-suave',
+            'Tienes una reclamación pendiente. La oficina debe resolverla antes de que puedas modificar este aviso.'
+          )
+        );
+      card.append(acciones);
       lista.append(card);
     }
   }

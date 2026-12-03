@@ -66,11 +66,16 @@ async function confirmar(texto) {
   return (await abrirDialogo(dialogo)) === 'confirmar';
 }
 
-async function buscarPendiente(idObjeto) {
+async function reclamacionesDe(idObjeto) {
   const reclamaciones = await api.get('reclamaciones');
-  return reclamaciones.find(
-    (reclamacion) =>
-      String(reclamacion.id_encontrado) === String(idObjeto) && reclamacion.estado === 'pendiente'
+  return reclamaciones.filter(
+    (reclamacion) => String(reclamacion.id_encontrado) === String(idObjeto)
+  );
+}
+
+async function buscarPendiente(idObjeto) {
+  return (await reclamacionesDe(idObjeto)).find(
+    (reclamacion) => reclamacion.estado === 'pendiente'
   );
 }
 
@@ -525,9 +530,14 @@ tabla.addEventListener('click', async (evento) => {
   try {
     comprobarAdmin(form);
     if (boton.dataset.accion === 'eliminar') {
-      if (await buscarPendiente(objeto.id))
+      const historial = await reclamacionesDe(objeto.id);
+      if (historial.some((reclamacion) => reclamacion.estado === 'pendiente'))
         throw new Error(
           `No se puede eliminar «${objeto.nombre}» porque tiene una reclamación pendiente.`
+        );
+      if (historial.length)
+        throw new Error(
+          `No se puede eliminar «${objeto.nombre}» porque tiene reclamaciones registradas.`
         );
       if (!(await confirmar(`¿Eliminar «${objeto.nombre}»? No se puede deshacer.`))) return;
       await api.delete('encontrados', objeto.id);
